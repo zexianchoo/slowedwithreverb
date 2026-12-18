@@ -1,6 +1,8 @@
 import moviepy.editor as mp
 from  moviepy.editor import ColorClip,TextClip,AudioFileClip
 import requests
+import numpy as np
+from PIL import Image
 import os
 from constants import *
 import random
@@ -134,7 +136,9 @@ def createVideoFromGIF(audio_path, gif_path, yt_vidname):
 
     #selected GIF
     animated_gif = (mp.VideoFileClip(gif_path)
-            .resize(width=int(0.75 * bg_clip.size[0]), height=int(0.75 * bg_clip.size[1]))
+            .fl_image(lambda frame: np.asarray(Image.fromarray(frame).resize(
+                (int(0.75 * bg_clip.size[0]), int(0.75 * bg_clip.size[1])),
+                Image.Resampling.LANCZOS)))
             .loop()
             .set_duration(audio_track.duration)
             .set_pos(("center","center")))
