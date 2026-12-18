@@ -1,0 +1,10 @@
+.venv/
+.tools/
+.python/
+.cache/
+__pycache__/
+*.py[cod]
+media/
+config.env
+client_secrets.json
+*-oauth2.json

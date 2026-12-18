@@ -1,8 +1,38 @@
 # slowedwithreverb
 
+## Supported runtime and secure installation
+
+Use **Python 3.11** (the tested baseline), not macOS's system Python 3.9.
+The patched yt-dlp release requires Python 3.11 or newer. Other Python
+versions need their own native-wheel and media compatibility validation.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r requirements.lock
+python -m unittest discover -s tests -v
+```
+
+`requirements.txt` lists direct dependencies. `requirements.lock` records the
+complete tested dependency graph, including transitive security fixes. When
+updating, resolve both files together and audit the full lock with `pip-audit`.
+MoviePy 1.x is retained to preserve this application's API. GIF resizing uses
+Pillow's current `Resampling.LANCZOS` API instead of MoviePy's removed
+`Image.ANTIALIAS` reference. Do not downgrade Pillow to work around that error.
+MoviePy 2.2.1 is not a safe drop-in alternative here because its Pillow<12
+constraint prevents installation of the required image-decoder security fixes.
+
+FFmpeg is required. The existing title renderer additionally requires
+ImageMagick with a working `Palatino-Italic` font and an appropriate local
+policy. The offline smoke test stubs only that title renderer, while performing
+real GIF decoding/resizing, stereo audio processing and H.264/audio encoding.
+External Spotify, GIPHY, YouTube, OAuth, and Redis operations require separately
+configured credentials/services and are not exercised by the offline tests.
+
+
 ## If you just want a video created with no uploads nothing i gotchu:
 
-1. run `pip install -r requirements.txt`
+1. Create and activate the Python 3.11 environment above, then install `requirements.lock`.
 2. Download ffmpeg
 3. Run the following:
 ``` bash

@@ -1,0 +1,24 @@
+name: Dependency and media smoke tests
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install tested dependency graph
+        run: python -m pip install --require-hashes -r requirements.lock
+      - name: Validate dependency consistency
+        run: python -m pip check
+      - name: Exercise offline pipeline
+        run: python -m unittest discover -s tests -v
